@@ -178,8 +178,33 @@ jobs:
           group="$(grep -E '^mod_group_id=' gradle.properties | cut -d= -f2)"
           artifact="$mod-$LOADER-$MC"
           local_repo="$RUNNER_TEMP/cell-maven"
-          ./gradlew ":$LOADER:$MC:build" ":$LOADER:$MC:publishModPublicationToMavenLocal" \
-            "-Dmaven.repo.local=$local_repo" --configure-on-demand --max-workers=2 --stacktrace
+
+          # With ~55 cells starting at once, a single dependency download from Maven Central,
+          # the Gradle plugin portal or a loader maven occasionally fails, and Gradle then
+          # disables that repository for the rest of the build. Retry the whole invocation, but
+          # only when the log shows a download/network failure; compile and test errors fail
+          # at once. Gradle's own per-request retries are raised too. No dependency cache is used.
+          set -o pipefail
+          log="$RUNNER_TEMP/gradle-build.log"
+          attempts=3
+          for ((attempt=1; attempt<=attempts; attempt++)); do
+            if ./gradlew ":$LOADER:$MC:build" ":$LOADER:$MC:publishModPublicationToMavenLocal" \
+                "-Dmaven.repo.local=$local_repo" --configure-on-demand --max-workers=2 --stacktrace \
+                -Dorg.gradle.internal.http.connectionTimeout=60000 \
+                -Dorg.gradle.internal.http.socketTimeout=60000 \
+                -Dorg.gradle.internal.repository.max.retries=5 \
+                -Dorg.gradle.internal.repository.initial.backoff=1000 2>&1 | tee "$log"; then
+              break
+            fi
+            if ! grep -Eq "Could not (GET|HEAD|get resource|download|resolve plugin artifact)|Repository .* is disabled due to earlier error|Connection (reset|refused|timed out)|Read timed out|Remote host terminated the handshake|received status code 5[0-9][0-9]|Downloading https?://.*(failed|Exception)" "$log" ||
+                (( attempt == attempts )); then
+              echo "::error::Gradle build failed for $LOADER $MC (attempt $attempt/$attempts)"
+              exit 1
+            fi
+            delay=$((30 * attempt))
+            echo "::warning::Dependency download failed for $LOADER $MC (attempt $attempt/$attempts). Retrying in $delay seconds."
+            sleep "$delay"
+          done
 
           maven="$local_repo/$(printf '%s' "$group" | tr '.' '/')/$artifact/$VERSION/$artifact-$VERSION"
           jar="$artifact-$VERSION$SUFFIX.jar"
