@@ -4,6 +4,14 @@ All notable changes to NeroLink. Format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+## [1.6.2] - 2026-12-01
+
+### Changed
+
+- Build: every Gradle script is now Kotlin DSL (`settings.gradle.kts`, `stonecutter.gradle.kts` and each
+  loader's `build.gradle.kts`). The conversion is one to one: the jars, their contents and the build tasks
+  are unchanged. The unused root `build.gradle` is gone.
+
 ## [1.6.1]
 
 ### Added

@@ -156,7 +156,7 @@ jobs:
 
       # --- Neroland Core dependency ---
       # Core is consumed as a published Maven artifact from GitHub Packages (see the
-      # NerolandCoreGitHubPackages repo in stonecutter.gradle). The version comes solely from
+      # NerolandCoreGitHubPackages repo in stonecutter.gradle.kts). The version comes solely from
       # nerolandcore_version in gradle.properties — no Core checkout/build here, so no pinned-ref
       # drift. Gradle reads GITHUB_ACTOR/GITHUB_TOKEN below to authenticate the package read. The
       # package must be readable by this repo (Core package = Internal visibility, or granted),
