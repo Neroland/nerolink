@@ -160,16 +160,37 @@ val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata"
     inputs.property("legacyManifest", legacyManifest)
     expand(props)
     from("$branchDir/src/main/templates")
+    // NeoForge before 20.4 reads `mandatory` instead of `type` and has no [[mixins]] table; the mixin config
+    // is declared in the jar manifest instead (below).
+    val legacyMixins = stonecutter.eval(mc, "<1.20.4")
+    inputs.property("legacyMixins", legacyMixins)
     if (legacyManifest) {
-        filesMatching("META-INF/neoforge.mods.toml") { name = "mods.toml" }
+        filesMatching("META-INF/neoforge.mods.toml") {
+            name = "mods.toml"
+            if (legacyMixins) {
+                filter { line: String ->
+                    when (line) {
+                        "[[mixins]]", "config = \"nerolink-common.mixins.json\"" -> ""
+                        else -> line.replace("type = \"required\"", "mandatory = true")
+                            .replace("type = \"optional\"", "mandatory = false")
+                    }
+                }
+            }
+        }
     }
     into(layout.buildDirectory.dir("generated/sources/modMetadata"))
 }
 sourceSets.main.get().resources.srcDir(generateModMetadata)
 
-// NeoForge 20.5's POM predates the ModDevGradle variants. The original userdev jar supplies the
-// game patches and the original POM supplies dependencies for the compile and test classpaths.
-if (mc == "1.20.5") {
+if (stonecutter.eval(mc, "<1.20.4")) {
+    tasks.named<Jar>("jar") {
+        manifest.attributes(mapOf("MixinConfigs" to "nerolink-common.mixins.json"))
+    }
+}
+
+// These NeoForge POMs (20.2, 20.3, 20.5) predate the ModDevGradle variants. The original userdev jar supplies
+// the game patches and the original POM supplies dependencies for the compile and test classpaths.
+if (mc in listOf("1.20.2", "1.20.3", "1.20.5")) {
     val legacyNeoVersion = neoVersion!!
     dependencies.components.withModule("net.neoforged:neoforge") {
         val details = this

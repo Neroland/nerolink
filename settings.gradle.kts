@@ -56,7 +56,7 @@ stonecutter {
         // mc_floor_<v> / mc_ceiling_<v> in gradle.properties).
         val mcVersions = providers.gradleProperty("mc_versions").get().split(',')
         branch("fabric") { versions(mcVersions) }
-        branch("neoforge") { versions(mcVersions.filter { it !in listOf("1.20", "1.20.1", "1.20.2", "1.20.3") }) }
+        branch("neoforge") { versions(mcVersions.filter { it !in listOf("1.20", "1.20.1") }) }
         branch("forge") { versions(mcVersions.filter { it != "1.20.5" }) }
         vcsVersion = "26.2"   // reset point for commits / default checkout
     }

@@ -25,9 +25,9 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
 ## Build targets
 
 - **Minecraft 1.20 series:** Fabric for 1.20 through 1.20.6, Forge for 1.20 through 1.20.4 and
-  1.20.6, and NeoForge for 1.20.4 through 1.20.6.
-- **All three loaders:** 1.21.1, 1.21.4, 1.21.5, 1.21.8 (also runs on 1.21.7), 1.21.10 (also runs on 1.21.9),
-  1.21.11, 26.1.2, 26.2 and 26.3
+  1.20.6, and NeoForge for 1.20.2 through 1.20.6.
+- **All three loaders:** 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8 (also runs on 1.21.7), 1.21.10 (also runs on 1.21.9),
+  1.21.11, 26.1, 26.1.1, 26.1.2, 26.2 and 26.3
 - **Java:** 17 through Minecraft 1.20.4, 21 for 1.20.5 through 1.21.x, and 25 for 26.x.
 - Mod id: `nerolink` · package `za.co.neroland.nerolink`
 - **Requires:** Neroland Core `[1.24.0,2.0)` (loads before NeroLink)
