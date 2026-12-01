@@ -1,5 +1,5 @@
 # Eclipse compiler (ECJ) analysis settings — the SINGLE SOURCE OF TRUTH for both the `ecjCheck`
-# Gradle task AND the VS Code Problems panel. stonecutter.gradle's `eclipse` hook copies every
+# Gradle task AND the VS Code Problems panel. stonecutter.gradle.kts's `eclipse` hook copies every
 # `org.eclipse.jdt.core.compiler.*` key below into each node's generated
 # `.settings/org.eclipse.jdt.core.prefs`, so VS Code's Java language server and ecjCheck apply the
 # EXACT same diagnostics. Edit here, run `./gradlew eclipse`, reload VS Code.
@@ -18,7 +18,7 @@
 # illegal-redefinition fall back to ERROR), and removing @NullMarked makes the count ~9x WORSE. The
 # genuine @Nullable deref bugs it once caught are already fixed in code with explicit guards. The
 # jspecify @NullMarked / @Nullable annotations REMAIN in the source as documentation; flip this back to
-# `enabled` (and restore a `-warn:+nullAnnot,+nullDereference` flag in the loader build.gradle ecjCheck
+# `enabled` (and restore a `-warn:+nullAnnot,+nullDereference` flag in the loader build.gradle.kts ecjCheck
 # tasks) to turn the analysis on again. Non-null diagnostics below (unused, dead code, raw types,
 # unnecessary casts) stay ACTIVE — those are actionable and kept fixed.
 org.eclipse.jdt.core.compiler.annotation.nullanalysis=disabled

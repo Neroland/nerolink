@@ -277,8 +277,8 @@ Stonecutter:
 - `fabric/` — Fabric Loom
 - `forge/` — ForgeGradle
 - `neoforge/` — ModDevGradle
-- `stonecutter.gradle` — the real root build script; `build.gradle` is
-  intentionally inert
+- `stonecutter.gradle.kts` — the real root build script (every build script is Kotlin DSL; there is
+  no root `build.gradle.kts`)
 
 ## Building
 
