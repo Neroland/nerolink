@@ -4,6 +4,20 @@ All notable changes to NeroLink. Format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-02
+
+### Changed
+
+- Build: the Gradle scripts now use the shared Neroland convention plugins (`za.co.neroland.*` from
+  [neroland-gradle](https://github.com/Neroland/neroland-gradle)), so they hold only what NeroLink does differently.
+
+### Fixed
+
+- The 26.x jars now declare an upper Minecraft bound (for example `[26.3,26.4)` on NeoForge and Forge,
+  `>=26.3 <26.4` on Fabric); they previously accepted any newer Minecraft.
+- Forge: `mods.toml` now declares the minimum Forge build NeroLink was compiled against.
+- Forge: the bundled Sentry is now the same version NeroLink compiles against (8.64.0, was 8.45.0).
+
 ## [1.7.0]
 
 ### Added
