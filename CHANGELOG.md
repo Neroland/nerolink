@@ -4,6 +4,13 @@ All notable changes to NeroLink. Format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+## [1.7.0]
+
+### Added
+
+- Minecraft 1.21.3, 26.1 and 26.1.1 on Fabric, Forge and NeoForge.
+- Minecraft 1.20.2 and 1.20.3 on NeoForge (20.2.93 and 20.3.8-beta).
+
 ### Fixed
 
 - Build: a comment-only root `build.gradle.kts` is back so Dependabot's Gradle updates work again; Gradle never
