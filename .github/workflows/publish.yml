@@ -136,6 +136,8 @@ jobs:
     needs: detect
     if: needs.detect.outputs.changed == 'true'
     runs-on: ubuntu-latest
+    # A hung download fails the cell instead of holding the run for GitHub's six-hour limit.
+    timeout-minutes: 90
     permissions:
       contents: read
       packages: read
@@ -164,6 +166,20 @@ jobs:
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
+
+      # Keep only the downloaded dependency jars and their metadata between runs, one cache per
+      # cell. Decompiled or remapped Minecraft, transforms and loader tool caches are left out on
+      # purpose, so the cache stays small and nothing built is reused.
+      - name: Restore downloaded dependencies
+        id: deps
+        uses: actions/cache/restore@v4 # v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2/files-2.1
+            ~/.gradle/caches/modules-2/metadata-*
+          key: deps-v1-${{ matrix.loader }}-${{ matrix.mc }}-${{ hashFiles('gradle.properties', '*.gradle.kts', '*/build.gradle.kts') }}
+          restore-keys: |
+            deps-v1-${{ matrix.loader }}-${{ matrix.mc }}-
 
       # --- Neroland Core dependency ---
       # Core is consumed as a published Maven artifact from GitHub Packages (see the
@@ -194,12 +210,13 @@ jobs:
           # the Gradle plugin portal or a loader maven occasionally fails, and Gradle then
           # disables that repository for the rest of the build. Retry the whole invocation, but
           # only when the log shows a download/network failure; compile and test errors fail
-          # at once. Gradle's own per-request retries are raised too. No dependency cache is used.
+          # at once. Gradle's own per-request retries are raised too. Downloaded jars come from the
+          # per-cell dependency cache when it has them.
           set -o pipefail
           log="$RUNNER_TEMP/gradle-build.log"
           attempts=3
           for ((attempt=1; attempt<=attempts; attempt++)); do
-            if ./gradlew ":$LOADER:$MC:build" ":$LOADER:$MC:publishModPublicationToMavenLocal" \
+            if timeout --verbose -k 1m 25m ./gradlew ":$LOADER:$MC:build" ":$LOADER:$MC:publishModPublicationToMavenLocal" \
                 "-Dmaven.repo.local=$local_repo" --configure-on-demand --max-workers=2 --stacktrace \
                 -Dorg.gradle.internal.http.connectionTimeout=60000 \
                 -Dorg.gradle.internal.http.socketTimeout=60000 \
@@ -207,12 +224,12 @@ jobs:
                 -Dorg.gradle.internal.repository.initial.backoff=1000 2>&1 | tee "$log"; then
               break
             fi
-            if ! grep -Eq "Could not (GET|HEAD|get resource|download|resolve plugin artifact)|Repository .* is disabled due to earlier error|Connection (reset|refused|timed out)|Read timed out|Remote host terminated the handshake|received status code 5[0-9][0-9]|Downloading https?://.*(failed|Exception)" "$log" ||
+            if ! grep -Eq "Could not (GET|HEAD|get resource|download|resolve plugin artifact)|Repository .* is disabled due to earlier error|Connection (reset|refused|timed out)|Read timed out|Remote host terminated the handshake|received status code (429|5[0-9][0-9])|status code 429|Too Many Requests|Could not resolve [a-z]|Could not find [^ ]+:[^ ]+:|Failed to download|HttpTimeoutException|request timed out|timeout: sending signal|Downloading https?://.*(failed|Exception)" "$log" ||
                 (( attempt == attempts )); then
               echo "::error::Gradle build failed for $LOADER $MC (attempt $attempt/$attempts)"
               exit 1
             fi
-            delay=$((30 * attempt))
+            delay=$((60 * attempt))
             echo "::warning::Dependency download failed for $LOADER $MC (attempt $attempt/$attempts). Retrying in $delay seconds."
             sleep "$delay"
           done
@@ -227,6 +244,15 @@ jobs:
           else
             cmp "$maven.jar" "cell/dist/$jar"
           fi
+
+      - name: Save downloaded dependencies
+        if: steps.deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4 # v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2/files-2.1
+            ~/.gradle/caches/modules-2/metadata-*
+          key: ${{ steps.deps.outputs.cache-primary-key }}
 
       - name: Upload this release cell
         uses: actions/upload-artifact@v7 # v4
