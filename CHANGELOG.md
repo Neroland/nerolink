@@ -11,6 +11,7 @@ All notable changes to NeroLink. Format follows [Keep a Changelog](https://keepa
 - Build: the Gradle scripts use neroland-gradle 0.2.0. Maven Central dependencies are fetched through Google's
   mirror first, so release builds stall less often when Maven Central is slow (`-Pneroland.centralMirror=false`
   turns the mirror off).
+- The GitHub wiki copy of each page now opens with a link to the same page on nerolandmc.net (wiki publish workflow only; the mod is unchanged).
 
 ## [1.7.1] - 2026-12-02
 
