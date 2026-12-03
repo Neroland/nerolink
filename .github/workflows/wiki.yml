@@ -55,6 +55,19 @@ jobs:
           find wiki_repo -maxdepth 1 -type f -name '*.md' -delete
           cp wiki/*.md wiki_repo/
 
+          # Point each GitHub wiki page at its copy on nerolandmc.net, which publishes the same
+          # wiki/ folder (Home.md -> /wiki/<repo>/, Some-Page.md -> /wiki/<repo>/some-page/).
+          # Only this published copy gets the line; wiki/ in the repository is unchanged.
+          SITE_WIKI="https://nerolandmc.net/wiki/${GITHUB_REPOSITORY#*/}"
+          for page in wiki_repo/*.md; do
+            stem=$(basename "$page" .md)
+            case "$stem" in _*) continue ;; esac
+            slug=$(printf '%s' "$stem" | tr '[:upper:]' '[:lower:]')
+            if [ "$slug" = home ]; then url="${SITE_WIKI}/"; else url="${SITE_WIKI}/${slug}/"; fi
+            { printf '> Read this page on the NerolandMC website, with search and the rest of the docs: <%s>\n\n' "$url"; cat "$page"; } > "$page.tmp"
+            mv "$page.tmp" "$page"
+          done
+
           cd wiki_repo
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
