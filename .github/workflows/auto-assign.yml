@@ -2,14 +2,14 @@ name: Auto-assign
 
 # Automatically assigns dario-maselli to every newly opened issue and pull request.
 #
-# Uses pull_request_target (not pull_request) so PRs opened from forks are also
-# handled: pull_request_target runs in the context of the BASE repo and gets a
-# read/write token. This is safe because the workflow never checks out or runs
-# any code from the pull request; it only calls the issues API.
+# Uses pull_request, not pull_request_target: since 2026-12-02 GitHub blocks
+# pull_request_target in public repositories unless an Actions policy allows it.
+# A pull_request run from a fork only gets a read-only token, so fork PRs are
+# skipped here and assigned by hand; same-repository PRs and issues are assigned.
 on:
   issues:
     types: [opened]
-  pull_request_target:
+  pull_request:
     types: [opened]
 
 permissions:
@@ -18,6 +18,9 @@ permissions:
 
 jobs:
   assign:
+    if: >-
+      github.event_name == 'issues' ||
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Assign dario-maselli
