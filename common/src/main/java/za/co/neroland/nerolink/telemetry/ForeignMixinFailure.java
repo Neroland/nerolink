@@ -51,7 +51,9 @@ final class ForeignMixinFailure {
                 }
             }
         }
-        for (Throwable t = event.getThrowable(), last = null; t != null && t != last; last = t, t = t.getCause()) {
+        int depth = 0;
+        for (Throwable t = event.getThrowable(), last = null; t != null && t != last && depth++ < 32;
+                last = t, t = t.getCause()) {
             if (t.getClass().getName().startsWith(MIXIN_PACKAGE)) {
                 int verdict = owners(t.getMessage());
                 if (verdict < 0) {

@@ -15,11 +15,23 @@ import org.apache.logging.log4j.core.config.Property;
 final class SentryLogAppender extends AbstractAppender {
 
     SentryLogAppender() {
-        super("NeroLinkSentry", null, null, false, Property.EMPTY_ARRAY);
+        super("NeroLinkSentry", null, null, true, Property.EMPTY_ARRAY);
     }
 
+    /**
+     * Never throws: this appender sits on the root logger, so an exception here would turn another mod's
+     * ordinary error log into a game crash.
+     */
     @Override
     public void append(LogEvent event) {
+        try {
+            appendGuarded(event);
+        } catch (RuntimeException | LinkageError | StackOverflowError e) {
+            // Telemetry is best effort; drop this event.
+        }
+    }
+
+    private static void appendGuarded(LogEvent event) {
         if (!NeroLinkTelemetry.isActive()) {
             return;
         }

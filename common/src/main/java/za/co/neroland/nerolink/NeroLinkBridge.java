@@ -151,6 +151,15 @@ public final class NeroLinkBridge {
                         + "put a TLS-terminating proxy in front before exposing it).", bind, port);
             }
         } catch (Exception e) {
+            if (isAddressInUse(e)) {
+                // Another program (or a second server on this machine) already holds the port. That is a setup
+                // matter, not a NeroLink fault: say so plainly, without a stack trace, and keep the relay running.
+                direct = new DirectEndpoint(false, bind, port, useTls, "port " + port + " is already in use");
+                NeroLinkCommon.LOGGER.warn("[NeroLink] port {} on {} is already in use, so the direct-mode listener "
+                        + "is OFF. Free the port or set another `port` in config/nerolink.properties; the relay is "
+                        + "unaffected.", port, bind);
+                return;
+            }
             direct = new DirectEndpoint(false, bind, port, useTls, "failed to start: " + e.getClass().getSimpleName());
             NeroLinkCommon.LOGGER.error("[NeroLink] failed to start the direct-mode listener on {}:{}", bind, port, e);
         }
@@ -159,6 +168,17 @@ public final class NeroLinkBridge {
     private static Path tlsFile() {
         return za.co.neroland.nerolandcore.platform.Services.PLATFORM.getConfigDir()
                 .resolve("nerolink").resolve("bridge-tls.p12");
+    }
+
+    /** True if the failure (or one of its causes) is the socket's address already being bound. */
+    static boolean isAddressInUse(Throwable e) {
+        int depth = 0;
+        for (Throwable t = e; t != null && depth++ < 8; t = t.getCause()) {
+            if (t instanceof java.net.BindException) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static boolean isLoopback(String address) {

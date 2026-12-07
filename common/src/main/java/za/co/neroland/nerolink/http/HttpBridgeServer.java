@@ -110,7 +110,13 @@ public final class HttpBridgeServer {
                     }
                 });
 
-        serverChannel = bootstrap.bind(bindAddress, port).sync().channel();
+        try {
+            serverChannel = bootstrap.bind(bindAddress, port).sync().channel();
+        } catch (Exception | Error e) {
+            // Release the event-loop threads a failed bind would otherwise leave running.
+            stop();
+            throw e;
+        }
     }
 
     private boolean acquire(InetAddress address) {
