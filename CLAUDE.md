@@ -14,8 +14,8 @@
 - Version: the current version is `mod_version` in `gradle.properties` (the developer bumps it).
   `publish.yml` publishes whenever that version has no release yet, so pushing a new `mod_version` to
   `main` publishes.
-- Targets **MC 1.20 through 26.4** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5 and
-  26.4, which Forge has no release for), and Fabric** → **56 cells**.
+- Targets **MC 1.20 through 26.4** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5, which
+  Forge has no release for), and Fabric** → **57 cells**.
   **Java 25** for 26.x, **Java 21** for 1.20.5-1.21.x, **Java 17** for 1.20-1.20.4. Mappings = official Mojang names (26.x ships de-obfuscated; no Parchment).
 
 ## Working rules
@@ -36,7 +36,7 @@
   root `build.gradle.kts` is a comment-only file kept for Dependabot), `gradle.properties`, `gradlew`, `gradle/`. Every build script is **Kotlin DSL**
   (`.gradle.kts`); each loader's `build.gradle.kts` is the central script for all of its nodes.
 - **Version/loader axis = Stonecutter.** Each loader×MC is a real node `:<loader>:<mc>`
-  (every `mc_versions` entry per loader, minus NeoForge 1.20/1.20.1 and Forge 1.20.5/26.4). `common` is
+  (every `mc_versions` entry per loader, minus NeoForge 1.20/1.20.1 and Forge 1.20.5). `common` is
   NOT a node — its source is spliced via `rootProject.ext.commonJava` / `commonResources`. Dependency pins
   live in `gradle.properties` as `*_version_<mc>` keys; `mc_versions=1.20,1.20.1,1.20.2,1.20.3,1.20.4,1.20.5,1.20.6,1.21.1,1.21.3,1.21.4,1.21.5,1.21.8,1.21.10,1.21.11,26.1,26.1.1,26.1.2,26.2,26.3,26.4`.
 - **Version-specific code in `common/`.** Non-active nodes run `common/` through Stonecutter (`stonecutterProcessCommon`), so shared code uses the same `//? if >=26.3 {` blocks as the loader `src/` trees. Keep the files in the vcsVersion state, and never put a `*/` inside a disabled block. Datapack files whose format differs by version go in `common/src/main/resources-<mc>/`, which is merged over `common/src/main/resources` for every node at or above `<mc>` (`mergeCommonResources`).

@@ -8,12 +8,12 @@ All notable changes to NeroLink. Format follows [Keep a Changelog](https://keepa
 
 ### Added
 
-- Minecraft 26.4 on NeoForge and Fabric. Forge has not released 26.4 yet, so there is no Forge 26.4 jar for now.
+- Minecraft 26.4 on NeoForge, Fabric and Forge.
 - The code is updated for the Minecraft 26.4 API (block sound sets, menu slot sections, the new screen, command permission and client registry calls).
 
 ### Changed
 
-- Dependencies: Neroland Core 1.30.1, Fabric API 0.92.13+1.20.1, Fabric API 0.116.19+1.21.1, Fabric API
+- Dependencies: Forge 26.4-67.0.0, NeoForge 26.4.0.4-beta, Fabric API 0.169.3+26.4, Neroland Core 1.31.0, Fabric API 0.92.13+1.20.1, Fabric API 0.116.19+1.21.1, Fabric API
   0.141.7+1.21.11, Fabric API 0.155.4+26.1.2, Fabric API 0.161.1+26.2, Fabric API 0.169.0+26.3, Forge 26.2-65.1.7,
   Forge 26.3-66.1.11, JEI 29.54.0.123 (26.1.2), JEI 31.25.0.136 (26.3), NeoForge 21.1.268, NeoForge 26.1.2.130,
   NeoForge 26.2.0.95, NeoForge 26.3.0.119, the Neroland convention plugins 0.3.0.

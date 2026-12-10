@@ -13,7 +13,7 @@ blocks or items.
 > **Neroland Core 1.30.0 or newer (below 2.0)** is required. In the Minecraft 1.20 series,
 > Fabric supports 1.20 through 1.20.6, Forge supports 1.20 through 1.20.4 and 1.20.6, and
 > NeoForge supports 1.20.2 through 1.20.6. Minecraft 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.7–1.21.8,
-> 1.21.9–1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2 and 26.3 are supported on all three loaders, and 26.4 on Fabric and NeoForge (Forge has no 26.4 release yet). The bridge supports TLS pairing
+> 1.21.9–1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4 are supported on all three loaders. The bridge supports TLS pairing
 > and device tokens, capability discovery, per-module snapshots, safe actions, live
 > WebSocket deltas, privacy endpoints, and outbound relay access for servers behind NAT. Every other Nero mod is a progressive enhancement,
 > discovered at connect time — a Core-only server is already useful.

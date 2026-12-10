@@ -12,8 +12,7 @@ relay, from anywhere.
    first.
 2. Drop the NeroLink jar for your loader and Minecraft version into the server's `mods`
    folder. NeroLink ships for **Fabric, Forge and NeoForge** on **Minecraft 1.21.1 through
-   26.3** (the 1.20 series is listed on [Home](Home.md)), and for **Fabric and NeoForge** on **Minecraft 26.4**
-   (Forge has no 26.4 release yet).
+   26.4** (the 1.20 series is listed on [Home](Home.md)).
 3. Start the server. NeroLink binds its bridge on server-start (a live world must exist),
    using the settings in `config/nerolink.properties` — see [Configuration](Configuration.md).
 
