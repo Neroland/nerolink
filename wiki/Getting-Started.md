@@ -57,6 +57,10 @@ must pair again.
 > `port` in the config). The pairing whisper deliberately shows the bridge port so you
 > don't copy the game port by mistake.
 
+If another program, or a second server on the same machine, already uses the bridge port, the log says
+`port 25580 on ... is already in use` and direct mode stays off while the relay keeps working. Free the port or
+set another `port` in `config/nerolink.properties` and restart.
+
 If your phone can't reach the direct address (home server behind NAT, no port forwarding,
 or a single-player world), use the relay instead — no address to type at all. If neither
 is available, `/nerolink pair` tells you so.
