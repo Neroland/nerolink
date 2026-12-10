@@ -4,6 +4,10 @@ All notable changes to NeroLink. Format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+### Changed
+
+- Store page: the NeroLink app is out of beta, so the description now links to the app instead of the beta sign-up.
+
 ## [1.8.1] - 2026-12-10
 
 ### Fixed
