@@ -362,7 +362,8 @@ jobs:
               jar_status="$(status_for "$url.jar")"
               pom_status="$(status_for "$url.pom")"
               case "$jar_status/$pom_status" in
-                200/200)
+                # An existing package answers 200, or 302 to its storage URL.
+                200/200|302/302|200/302|302/200)
                   echo "$artifact $VERSION is already published"
                   break
                   ;;
