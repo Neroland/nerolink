@@ -51,7 +51,10 @@ public final class NeroLinkCommand {
 
     /** Gamemaster-level (op 2) requirement; 1.21.6+ expresses it as a permission check object. */
     private static Predicate<CommandSourceStack> gamemasters() {
-        //? if >=1.21.6 {
+        //? if >=26.4 {
+        /*return Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(
+                net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER));
+        *///?} else if >=1.21.6 {
         return Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);
         //?} else {
         /*return source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS);
