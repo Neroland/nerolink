@@ -26,6 +26,7 @@ import za.co.neroland.nerolink.auth.TokenStore;
 import za.co.neroland.nerolink.config.NeroLinkConfig;
 import za.co.neroland.nerolink.relay.RelayRegistrar;
 import za.co.neroland.nerolink.relay.RelaySettings;
+import za.co.neroland.nerolandcore.command.CommandArguments;
 
 /**
  * The {@code /nerolink} command tree, built with vanilla Brigadier so it is byte-identical on
@@ -71,7 +72,7 @@ public final class NeroLinkCommand {
                 .then(Commands.literal("pair").executes(NeroLinkCommand::pair))
                 .then(Commands.literal("devices").executes(NeroLinkCommand::devices))
                 .then(Commands.literal("revoke")
-                        .then(Commands.argument("device", StringArgumentType.string())
+                        .then(Commands.argument("device", CommandArguments.string())
                                 .executes(NeroLinkCommand::revoke)))
                 .then(Commands.literal("status")
                         .requires(gamemasters())
@@ -81,9 +82,9 @@ public final class NeroLinkCommand {
                         .executes(ctx -> setup(ctx, null, false))
                         .then(Commands.literal("force")
                                 .executes(ctx -> setup(ctx, null, true))
-                                .then(Commands.argument("origin", StringArgumentType.greedyString())
+                                .then(Commands.argument("origin", CommandArguments.greedyString())
                                         .executes(ctx -> setup(ctx, StringArgumentType.getString(ctx, "origin"), true))))
-                        .then(Commands.argument("origin", StringArgumentType.greedyString())
+                        .then(Commands.argument("origin", CommandArguments.greedyString())
                                 .executes(ctx -> setup(ctx, StringArgumentType.getString(ctx, "origin"), false)))));
     }
 
