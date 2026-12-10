@@ -10,7 +10,7 @@ server-validated actions. It is *a window, not a controller*: it never edits
 the world, never moves the player, and does nothing a player couldn't do
 standing at the relevant block in-game.
 
-Only **Neroland Core 1.29.0 or newer (below 2.0)** is required. Every other Nero mod is a
+Only **Neroland Core 1.30.1 or newer (below 2.0)** is required. Every other Nero mod is a
 progressive enhancement, discovered at connect time — a Core-only server is
 already useful (progression gates, alerts, server status). Companion clients
 speak the NeroLink API described in the ecosystem docs.
@@ -30,7 +30,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   1.21.11, 26.1, 26.1.1, 26.1.2, 26.2 and 26.3
 - **Java:** 17 through Minecraft 1.20.4, 21 for 1.20.5 through 1.21.x, and 25 for 26.x.
 - Mod id: `nerolink` · package `za.co.neroland.nerolink`
-- **Requires:** Neroland Core `[1.29.0,2.0)` (loads before NeroLink)
+- **Requires:** Neroland Core `[1.30.1,2.0)` (loads before NeroLink)
 
 ## What the bridge does
 

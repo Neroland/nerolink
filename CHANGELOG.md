@@ -17,8 +17,8 @@ All notable changes to NeroLink. Format follows [Keep a Changelog](https://keepa
 
 ### Changed
 
-- Dependencies: Neroland Core 1.29.0 (now required), NeoForge, Forge 26.3, Fabric API and JEI patch updates on their
-  Minecraft lines, neroland-gradle 0.2.1.
+- Dependencies: Neroland Core 1.30.1 (now required), NeoForge, Forge 26.3, Fabric API and JEI patch updates on their
+  Minecraft lines, neroland-gradle 0.3.0.
 
 ## [1.7.2] - 2026-12-03
 
