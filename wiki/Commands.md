@@ -86,7 +86,7 @@ per-world, and dials the tunnel immediately — **no server restart**.
 
 - With no argument it uses the `relayOrigin` config value (default
   `https://relay.nerolandmc.net`).
-- `/nerolink setup <https-origin>` registers against a specific relay origin.
+- `/nerolink setup <https-origin>` registers against a specific relay origin (a bare host gets `https://`).
 - If this server is **already registered** with that origin, plain `setup` doesn't
   re-register — it just re-dials the existing tunnel and reports the stored Server ID.
 
