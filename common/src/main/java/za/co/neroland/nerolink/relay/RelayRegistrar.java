@@ -65,8 +65,13 @@ public final class RelayRegistrar {
             String origin, String serverName, String userAgent) {
         final URI target;
         try {
-            target = URI.create(registerUrl(origin));
+            target = URI.create(registerUrl(normalizeOrigin(origin)));
         } catch (RuntimeException e) {
+            return java.util.concurrent.CompletableFuture.completedFuture(
+                    Result.fail(Failure.UNREACHABLE, "invalid relay origin"));
+        }
+        if (!isHttpUri(target)) {
+            // HttpRequest.newBuilder throws on a URI without an http(s) scheme or a host.
             return java.util.concurrent.CompletableFuture.completedFuture(
                     Result.fail(Failure.UNREACHABLE, "invalid relay origin"));
         }
@@ -93,6 +98,30 @@ public final class RelayRegistrar {
                     }
                     return parse(response.body());
                 });
+    }
+
+    /**
+     * Give a bare host such as {@code relay.example.net} the {@code https://} scheme, so an origin
+     * typed without a scheme still names a reachable URL. An origin that already has a scheme is
+     * only trimmed.
+     */
+    public static String normalizeOrigin(String origin) {
+        if (origin == null) {
+            return "";
+        }
+        String base = origin.trim();
+        if (base.isEmpty() || base.contains("://")) {
+            return base;
+        }
+        return "https://" + base;
+    }
+
+    /** True for an absolute {@code http} or {@code https} URI with a host. */
+    static boolean isHttpUri(URI uri) {
+        String scheme = uri.getScheme();
+        return scheme != null
+                && (scheme.equalsIgnoreCase("https") || scheme.equalsIgnoreCase("http"))
+                && uri.getHost() != null && !uri.getHost().isBlank();
     }
 
     /** Append {@code /register}, tolerating a trailing slash on the origin. */

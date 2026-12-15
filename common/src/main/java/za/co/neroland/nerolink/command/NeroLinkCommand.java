@@ -343,8 +343,8 @@ public final class NeroLinkCommand {
             src.sendFailure(Component.literal("[NeroLink] Bridge is not running; cannot set up the relay."));
             return 0;
         }
-        String origin = (originArg != null && !originArg.isBlank())
-                ? originArg.trim() : NeroLinkConfig.RELAY_ORIGIN.get();
+        String origin = RelayRegistrar.normalizeOrigin((originArg != null && !originArg.isBlank())
+                ? originArg : NeroLinkConfig.RELAY_ORIGIN.get());
         if (origin == null || origin.isBlank()) {
             src.sendFailure(Component.literal(
                     "[NeroLink] No relay origin. Pass one: /nerolink setup <https-origin>, or set relayOrigin in config."));

@@ -4,6 +4,18 @@ All notable changes to NeroLink. Format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+## [1.8.4] - 2026-12-15
+
+### Fixed
+
+- `/nerolink setup` no longer fails with an error when the relay address is typed without `https://` (for example
+  `/nerolink setup relay.example.net`). A bare host now gets `https://`, and an address the server can't use is
+  reported as unreachable instead of failing the command.
+
+### Changed
+
+- Dependencies: Neroland Core 1.35.2, NeoForge 26.4.0.34-beta, Forge 26.4-67.0.5.
+
 ## [1.8.3] - 2026-12-14
 
 ### Changed
