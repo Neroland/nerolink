@@ -4,6 +4,19 @@ All notable changes to NeroLink. Format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-20
+
+### Added
+
+- Minecraft 26.4.1 on NeoForge, Fabric and Forge.
+
+### Changed
+
+- The Minecraft 26.4 builds now declare 26.4 only; 26.4.1 has its own builds.
+- Requires Neroland Core 1.37.0.
+- Updated NeoForge for 26.4 to 26.4.0.34-beta and Forge for 26.4 to 26.4-67.0.8.
+- Updated the Neroland build plugins to 0.6.0.
+
 ## [1.8.4] - 2026-12-15
 
 ### Fixed

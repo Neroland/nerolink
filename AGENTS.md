@@ -14,8 +14,8 @@
 - Version: the current version is `mod_version` in `gradle.properties` (the developer bumps it).
   `publish.yml` publishes whenever that version has no release yet, so pushing a new `mod_version` to
   `main` publishes.
-- Targets **MC 1.20 through 26.4** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5, which
-  Forge has no release for), and Fabric** → **57 cells**.
+- Targets **MC 1.20 through 26.4.1** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5, which
+  Forge has no release for), and Fabric** → **60 cells**.
   **Java 25** for 26.x, **Java 21** for 1.20.5-1.21.x, **Java 17** for 1.20-1.20.4. Mappings = official Mojang names (26.x ships de-obfuscated; no Parchment).
 
 ## Working rules
