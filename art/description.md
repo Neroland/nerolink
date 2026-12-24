@@ -1,62 +1,57 @@
-[![NeroLink App](https://img.shields.io/badge/NeroLink_App-Available_Now-60d4e8?style=for-the-badge)](https://nerolandmc.net/nerolink/) [![Explore the Neroland ecosystem](https://img.shields.io/badge/Explore-The_Neroland_Ecosystem-1a5a6c?style=for-the-badge)](https://nerolandmc.net/ecosystem/)
-
-> 📱 **The NeroLink App is out now on Android.** This mod is the bridge — the app puts your Neroland world on your phone: energy, alerts and machines live, quest rewards and storage search without logging in. **[Get the app at nerolandmc.net →](https://nerolandmc.net/nerolink/)**
->
-> 🌌 **Explore the Neroland ecosystem.** See how NeroLink fits together with the rest of the Nero mods — every mod, wiki and changelog in one place. **[View the ecosystem at nerolandmc.net →](https://nerolandmc.net/ecosystem/)** · [NeroLink on the website](https://nerolandmc.net/mods/nerolink/)
-
----
-
 # NeroLink
 
-**Your Neroland world in your pocket — check your drones, energy, quests and stock from anywhere, and nudge them while you're away.**
+**Check your colony from the couch, claim a quest reward on the bus, and see your world map on your phone.** NeroLink is a Minecraft companion app and server mod: the mod goes on your server, the free Android app goes in your pocket, and your Nero mods show up on it.
 
-NeroLink is the **companion bridge** of the Neroland ecosystem: a small server-side mod that exposes a secure, versioned API so companion clients (like the upcoming official Neroland companion app) can stay connected to your world when you're not at your computer. It shows live dashboards — energy networks, drone tasks with ETAs, quest and advancement progress, resource stock — and allows a bounded set of **safe remote actions**: claim a quest reward, reassign a drone task, acknowledge an alert. It is deliberately *not* remote play — nothing can edit your world, and everything a client can do is something that player could already do in-game.
+The app talks to the world you really play in, so what you see is live. When you do something in the app, such as claiming a reward or placing a waypoint, it happens in the game. Get it on [Google Play](https://play.google.com/store/apps/details?id=za.co.neroland.nerolink): no account, no ads, and a demo mode if you want to look around first.
 
-Built on **Neroland Core**, and *only* Core: every other Neroland mod is an optional data source that lights up automatically when installed.
+## Why you'll want it
 
----
+- 🗺️ **Your map in your pocket.** With NeroMaps, browse the land you have explored in 2D or 3D and place waypoints for your next session.
+- 📜 **Quests that keep going.** With NeroQuests, watch objectives tick up live and claim rewards from your phone.
+- 🏘️ **Look in on your colony.** With NeroColonies, see how your people are doing, what they need, and choose what comes first.
+- 🔍 **"Do we have any iron?"** With NeroLogistics, search the storage near you and follow drones and shipments.
+- ⚙️ **A second screen for your factory.** With NeroTech, keep an eye on nearby machines and see which ones are raising an alarm.
+- 📖 **Mod wikis within reach.** Look things up on your phone without leaving the game.
+- 🔐 **Pairing takes a minute.** One command gives you a code, you type it in, done. No port forwarding.
 
-## How it works
+## Your first hour
 
-1. **Install** NeroLink alongside Neroland Core (server side; works in single-player too).
-2. **Go remote (optional).** An op runs **`/nerolink setup`** once — the server registers with the NeroLink relay and gets a short **Server ID** (like `7KM3PQ`). No port forwarding, no public IP: the server dials *out* and holds one WebSocket tunnel. On a LAN you can skip this entirely and connect directly to the bridge's local port.
-3. **Pair.** Each player runs **`/nerolink pair`** — the chat whispers a single-use pairing code plus the Server ID (or, on your own network, a direct address and a Security code the app shows too, so you can check you're talking to your server). Enter them in a companion client and that Minecraft account is linked. No passwords, no email, no external accounts.
-4. **Play on.** Dashboards update live over WebSocket; each Neroland mod on the server contributes its own sections via Core's link registry — drones from NeroLogistics, quests from NeroQuests, machines from NeroTech, and so on, discovered automatically.
+1. Put NeroLink and Neroland Core on your server or in your singleplayer mods folder, and start the world.
+2. An operator runs `/nerolink setup` once and agrees to the connection service. This is what saves you from port forwarding.
+3. Install the app from Google Play.
+4. In game, run `/nerolink pair`. You get a link code that works once and lasts five minutes.
+5. Type the code into the app. Your server appears, with a section for each supported Nero mod you play with.
 
-## What the server admin controls
+## Even better together
 
-- ⚙️ **Everything is config.** Master switch, port, direct/relay-only mode, rate limits, device caps, read-only mode, per-action disable list, offline-action policy, token lifetime — all in `nerolink.properties`, all server-authoritative.
-- 🔒 **Encrypted by default.** Direct connections use TLS with a certificate the server generates itself and the app pins; pairing is brute-force limited; single-player worlds never open a network port unless you ask them to.
-- 🔌 **`/nerolink status`** shows the bridge, tunnel, and paired-device state at a glance.
-- 🔑 **Players own their devices** — `/nerolink devices` and `/nerolink revoke` manage pairings; tokens expire on inactivity.
+Each of these is optional and adds its own section to the app:
 
-## Why it fits the ecosystem
+- **[NeroMaps](https://www.curseforge.com/minecraft/mc-mods/neromaps)**: your explored map and waypoints.
+- **[NeroQuests](https://www.curseforge.com/minecraft/mc-mods/neroquests)**: live objectives and rewards.
+- **[NeroColonies](https://www.curseforge.com/minecraft/mc-mods/nerocolonies)**: your colony's people, needs and progress.
+- **[NeroLogistics](https://www.curseforge.com/minecraft/mc-mods/nerologistics)**: storage search, drones and deliveries.
+- **[NeroTech](https://www.curseforge.com/minecraft/mc-mods/nerotech)**: machines near you, their alarms and a production planner.
 
-- 🧩 **Requires only [Neroland Core](https://nerolandmc.net/mods/neroland-core/)** — the provider API lives in Core, so mods never depend on NeroLink and NeroLink never depends on mods.
-- 📡 **Capability discovery** — clients see exactly the sections your server supports; adding a Neroland mod lights up its dashboard automatically.
-- 🧱 **Cross-loader** — NeoForge, Forge, and Fabric on Minecraft **26.1.2**, **26.2** and **26.3**.
-- 🖥️ **Server-cheap** — snapshot caching, per-token rate limits, batched WebSocket deltas, and one hibernating relay tunnel. A popular bridge must never cost you TPS.
+## Good to know
 
-## Privacy (POPIA / GDPR)
-
-NeroLink stores the **minimum it can**: a hashed device token, the device name you enter, pairing and last-connected times, notification preferences, and short-lived pairing codes — all keyed to your Minecraft account, and **every response is scoped to the requesting player only**. There is no "browse other players" surface. Devices unused for 90 days are deleted automatically. "Delete my NeroLink data" in the app erases NeroLink's data; `/neroland data eraseme` in-game rides Neroland Core's shared data-erasure hook to purge your data from every Neroland mod — including any push tokens held by the relay. Pairing codes and tokens are never broadcast or logged. The optional relay forwards traffic without storing it, but is not end-to-end encrypted.
-
-NeroLink also includes anonymous **crash telemetry** (stack trace + mod/MC/loader/OS/Java versions only — never tokens, pairing codes, relay keys, usernames, UUIDs, IPs, or world data) via Sentry on EU servers, so bugs can be fixed. It is **on by default and opt-out**: disable it any time with `telemetryEnabled = false` in `config/nerolink.properties`. Full details: **[PRIVACY.md](https://github.com/Neroland/nerolink/blob/main/PRIVACY.md)**.
-
-## Requirements & compatibility
-
-- **Requires [Neroland Core](https://nerolandmc.net/mods/neroland-core/) 1.13.0 or newer (below 2.0)** — install it alongside NeroLink (it loads first).
-- Every other Neroland mod is optional and auto-discovered; no third-party mod is required or touched.
-- **Modpacks are allowed and encouraged** — any platform, no need to ask. Use the official files and credit *NeroLink by Neroland* with links to the [CurseForge page](https://www.curseforge.com/minecraft/mc-mods/nerolink) and the [GitHub repository](https://github.com/Neroland/nerolink). Full terms: [LICENSE](https://github.com/Neroland/nerolink/blob/main/LICENSE).
+- **Minecraft 1.20 to 26.4.1** on NeoForge (1.20.2 and up), Forge (every version except 1.20.5) and Fabric.
+- **Required:** [Neroland Core](https://www.curseforge.com/minecraft/mc-mods/neroland-core), plus Fabric API on Fabric.
+- **Bring at least one other Nero mod.** With only Neroland Core, the app shows progress, alerts and your mod list, and not much else.
+- **Only the server needs it.** Other players can join without NeroLink, and it adds no blocks or items to the world.
+- **It is not remote play.** You cannot walk around or build from the app, and it can only do what you could do in game yourself.
+- **Prefer to stay local?** The app can connect straight over your home network. Singleplayer worlds open no port unless you allow it.
+- **Server owners** can make it read-only, set rate limits and choose what actions are allowed. Players see their phones with `/nerolink devices` and remove them with `/nerolink revoke`.
+- **Modpacks are welcome.** No need to ask, just credit "NeroLink by Neroland" and link this page and the [GitHub repository](https://github.com/Neroland/nerolink).
 
 ## Links
 
-- 📖 **[Wiki](https://github.com/Neroland/nerolink/wiki)** — API spec, pairing flow, config reference.
-- 💬 **[Discord](https://discord.gg/ArPXvYUzJG)** — chat, help, and sneak peeks.
-- 🐞 **[Issues](https://github.com/Neroland/nerolink/issues)** — bug reports and feature requests.
-- 🗒️ **[Changelog](https://github.com/Neroland/nerolink/blob/main/CHANGELOG.md)**
-- 🔥 **[Also on CurseForge](https://www.curseforge.com/minecraft/mc-mods/nerolink)**
+- [NeroLink on nerolandmc.net](https://nerolandmc.net/mods/nerolink/)
+- [Wiki](https://github.com/Neroland/nerolink/wiki)
+- [Discord](https://discord.gg/ArPXvYUzJG)
+- [Issues](https://github.com/Neroland/nerolink/issues)
+- [Changelog](https://github.com/Neroland/nerolink/blob/main/CHANGELOG.md)
+- [NeroLink app](https://nerolandmc.net/nerolink/): everything about the app.
 
----
+**Privacy:** NeroLink sends anonymous crash reports: the error and the mod, game, loader, Java and system versions, never names, IPs, pairing codes or world data. Turn them off with `telemetryEnabled=false` in `config/nerolink.properties`. The server stores your player ID, the paired device's name, a scrambled access key, pairing and last-connected times, notification choices and a few milestones; unused devices are removed after 90 days. The connection service passes data along without storing it, but it is not end-to-end encrypted. Use "Delete my NeroLink data" in the app or `/neroland data eraseme` to erase your data. The app itself can send basic usage statistics, which you can switch off. Details: [PRIVACY.md](https://github.com/Neroland/nerolink/blob/main/PRIVACY.md).
 
 *Created by Neroland. The project logo was made with the help of AI image tools.*

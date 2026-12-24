@@ -4,6 +4,10 @@ All notable changes to NeroLink. Format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+### Changed
+
+- Rewritten store page description: shorter, current, with a first-hour guide.
+
 ## [1.9.1] - 2026-12-24
 
 ### Fixed
