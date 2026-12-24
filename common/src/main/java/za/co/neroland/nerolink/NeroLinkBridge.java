@@ -137,11 +137,52 @@ public final class NeroLinkBridge {
                     bind);
             return;
         }
-        try {
-            if (useTls) {
+        if (useTls) {
+            try {
                 tls = BridgeTls.loadOrCreate(tlsFile());
+            } catch (Exception e) {
+                directFailed(bind, port, true, e);
+                return;
             }
-            httpServer.start(bind, port, tls);
+        }
+        tryBind(bind, port, useTls, 0);
+    }
+
+    /**
+     * Bind the direct-mode listener, or, while its port is busy, try again a few times off the server thread: after
+     * a quick restart the previous server may still be letting go of the port. {@code retriesDone} counts the retries
+     * already made.
+     *
+     * <p>Runs under the class lock and only for the live bridge, so a retry that races {@link #stop()} can never
+     * leave a socket bound with no bridge behind it.
+     */
+    private void tryBind(String bind, int port, boolean useTls, int retriesDone) {
+        synchronized (NeroLinkBridge.class) {
+            if (instance != this) {
+                return;
+            }
+            try {
+                httpServer.start(bind, port, tls);
+            } catch (Exception e) {
+                if (!isAddressInUse(e)) {
+                    directFailed(bind, port, useTls, e);
+                    return;
+                }
+                int delay = BindRetry.delaySeconds(retriesDone);
+                if (delay > 0) {
+                    direct = new DirectEndpoint(false, bind, port, useTls, "port " + port + " is busy, retrying");
+                    NeroLinkCommon.LOGGER.info("[NeroLink] port {} is busy; retrying in {}s.", port, delay);
+                    housekeeping.schedule(() -> tryBind(bind, port, useTls, retriesDone + 1), delay, TimeUnit.SECONDS);
+                    return;
+                }
+                // Another program (or a second server on this machine) holds the port. That is a setup matter, not a
+                // NeroLink fault: say so plainly, without a stack trace, and keep the relay running.
+                direct = new DirectEndpoint(false, bind, port, useTls, "port " + port + " is already in use");
+                NeroLinkCommon.LOGGER.warn("[NeroLink] port {} on {} is already in use, so the direct-mode listener "
+                        + "is OFF. Free the port or set another `port` in config/nerolink.properties, then restart; "
+                        + "the relay is unaffected.", port, bind);
+                return;
+            }
             direct = new DirectEndpoint(true, bind, port, useTls, "");
             if (useTls) {
                 NeroLinkCommon.LOGGER.info("[NeroLink] direct mode listening on {}:{} (TLS, certificate {})",
@@ -150,19 +191,12 @@ public final class NeroLinkBridge {
                 NeroLinkCommon.LOGGER.warn("[NeroLink] direct mode listening on {}:{} WITHOUT TLS (loopback only; "
                         + "put a TLS-terminating proxy in front before exposing it).", bind, port);
             }
-        } catch (Exception e) {
-            if (isAddressInUse(e)) {
-                // Another program (or a second server on this machine) already holds the port. That is a setup
-                // matter, not a NeroLink fault: say so plainly, without a stack trace, and keep the relay running.
-                direct = new DirectEndpoint(false, bind, port, useTls, "port " + port + " is already in use");
-                NeroLinkCommon.LOGGER.warn("[NeroLink] port {} on {} is already in use, so the direct-mode listener "
-                        + "is OFF. Free the port or set another `port` in config/nerolink.properties; the relay is "
-                        + "unaffected.", port, bind);
-                return;
-            }
-            direct = new DirectEndpoint(false, bind, port, useTls, "failed to start: " + e.getClass().getSimpleName());
-            NeroLinkCommon.LOGGER.error("[NeroLink] failed to start the direct-mode listener on {}:{}", bind, port, e);
         }
+    }
+
+    private void directFailed(String bind, int port, boolean useTls, Exception e) {
+        direct = new DirectEndpoint(false, bind, port, useTls, "failed to start: " + e.getClass().getSimpleName());
+        NeroLinkCommon.LOGGER.error("[NeroLink] failed to start the direct-mode listener on {}:{}", bind, port, e);
     }
 
     private static Path tlsFile() {
