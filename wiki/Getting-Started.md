@@ -57,7 +57,9 @@ must pair again.
 > `port` in the config). The pairing whisper deliberately shows the bridge port so you
 > don't copy the game port by mistake.
 
-If another program, or a second server on the same machine, already uses the bridge port, the log says
+If another program, or a second server on the same machine, already uses the bridge port, NeroLink tries again for
+about 17 seconds, because a server that was just restarted can still be letting go of the port. Meanwhile
+`/nerolink status` shows `port 25580 is busy, retrying`. If the port is still taken after that, the log says
 `port 25580 on ... is already in use` and direct mode stays off while the relay keeps working. Free the port or
 set another `port` in `config/nerolink.properties` and restart.
 

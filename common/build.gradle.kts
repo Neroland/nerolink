@@ -10,7 +10,7 @@ plugins {
 val mc = rootProject.property("minecraft_version").toString()
 
 neoForge {
-    // De-obfuscated vanilla base; 26.2 NeoForm is published (26.2-1).
+    // De-obfuscated vanilla base.
     neoFormVersion = project.findProperty("neo_form_version_$mc")?.toString()
 
     val at = file("src/main/resources/META-INF/accesstransformer.cfg")

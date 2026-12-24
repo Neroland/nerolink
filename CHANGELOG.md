@@ -4,6 +4,22 @@ All notable changes to NeroLink. Format follows [Keep a Changelog](https://keepa
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-24
+
+### Fixed
+
+- Direct mode no longer stays off after a quick server restart: when the bridge port is still busy, NeroLink tries
+  again after 2, 5 and 10 seconds. `/nerolink status` shows that it is retrying.
+
+### Changed
+
+- Crash reports name two tags differently (`mc_side` and `build`), because Sentry reserves the old names. They carry
+  the same values as before.
+- Minecraft 26.4.1 is now the main development target; the older versions are built as before.
+- Requires Neroland Core 1.37.1.
+- Dependencies: NeoForge 26.4.1.5-beta; Forge 26.1.2-64.1.8, 26.2-65.1.10, 26.3-66.1.13 and 26.4.1-68.0.2; Fabric API
+  0.170.0 for 26.3 and 0.170.1 for 26.4.1.
+
 ## [1.9.0] - 2026-12-20
 
 ### Added

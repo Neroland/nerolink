@@ -111,8 +111,8 @@ public final class NeroLinkTelemetry {
         scopes = own;
         own.configureScope(scope -> {
             scope.setTag("loader", InstalledMods.loader().toLowerCase(Locale.ROOT));
-            scope.setTag("dist", client ? "client" : "dedicated_server");
-            scope.setTag("runtime", dev ? "development" : "production");
+            scope.setTag("mc_side", client ? "client" : "dedicated_server");
+            scope.setTag("build", dev ? "development" : "production");
             scope.setTag("mc_version", mcVersion == null || mcVersion.isBlank() ? "unknown" : mcVersion);
             scope.setTag("cfg_read_only", Boolean.toString(NeroLinkConfig.READ_ONLY.get()));
             scope.setTag("cfg_allow_offline_actions", Boolean.toString(NeroLinkConfig.ALLOW_OFFLINE_OVERRIDE.get()));
