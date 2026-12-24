@@ -15,7 +15,7 @@ plugins {
 
 // The version checked out in the IDE / used by a plain `build`. Switch with the generated
 // `stonecutterSwitchTo<v>` tasks (or the IDE button). A string LITERAL: Stonecutter rewrites it in place on switch.
-stonecutter active "26.2"
+stonecutter active "26.4.1"
 
 neroland {
     dependsOnCore = true
