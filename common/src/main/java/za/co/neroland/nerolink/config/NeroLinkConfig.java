@@ -64,8 +64,12 @@ public final class NeroLinkConfig {
             "rateLimitPerMinute", 60, 1, 6000, true,
             "Per-token REST request budget per rolling minute. 429 + retryAfterMs on breach.");
 
+    /** The default before 1.9.2, which every older config file still holds: map history was missing from it. */
+    private static final String OLD_DEFAULT_BULK_ROUTES = "neromaps/tiles";
+    private static final String DEFAULT_BULK_ROUTES = "neromaps/tiles,neromaps/history";
+
     public static final ConfigValue<String> BULK_SNAPSHOT_ROUTES = SCHEMA.string(
-            "bulkSnapshotRoutes", "neromaps/tiles", true,
+            "bulkSnapshotRoutes", DEFAULT_BULK_ROUTES, true,
             "Comma-separated module/section snapshot routes charged to a separate per-device bulk budget "
                     + "(bulkRateLimitPerMinute) instead of rateLimitPerMinute, so bulk data such as map tiles "
                     + "never drains the budget other modules share. Empty = every request shares one budget.");
@@ -172,10 +176,15 @@ public final class NeroLinkConfig {
         return TELEMETRY_ENABLED.get();
     }
 
-    /** Parsed, lower-cased set of globally disabled {@code module/action} ids. */
     /** The {@link #BULK_SNAPSHOT_ROUTES} ids, trimmed and lower-cased. */
     public static List<String> bulkSnapshotRoutes() {
-        String raw = BULK_SNAPSHOT_ROUTES.get();
+        return parseBulkRoutes(BULK_SNAPSHOT_ROUTES.get());
+    }
+
+    /** The old default counts as the current one, so servers with an existing config file get the fix too. */
+    static List<String> parseBulkRoutes(String configured) {
+        String raw = configured != null && configured.trim().equalsIgnoreCase(OLD_DEFAULT_BULK_ROUTES)
+                ? DEFAULT_BULK_ROUTES : configured;
         if (raw == null || raw.isBlank()) {
             return List.of();
         }
@@ -185,6 +194,7 @@ public final class NeroLinkConfig {
                 .toList();
     }
 
+    /** Parsed, lower-cased set of globally disabled {@code module/action} ids. */
     public static List<String> actionsDisabled() {
         String raw = ACTIONS_DISABLED.get();
         if (raw == null || raw.isBlank()) {
