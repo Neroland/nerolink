@@ -2,10 +2,19 @@
 
 All notable changes to NeroLink. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased]
+## [1.9.2] - 2026-12-26
+
+### Fixed
+
+- Browsing map history in the companion app no longer uses up the request budget the other app pages share. The
+  `bulkSnapshotRoutes` setting now covers `neromaps/history` by default. A config file that still holds the old default
+  (`neromaps/tiles`) gets this too; any other value you set is kept as it is.
+- Crashes caused by another mod's broken mixin are no longer reported as NeroLink's.
 
 ### Changed
 
+- Requires Neroland Core 1.38.1.
+- Dependencies: NeoForge 26.4.1.7-beta; Forge 1.20.6-50.2.17, 1.21.1-52.1.22 and 1.21.11-61.2.6.
 - Rewritten store page description: shorter, current, with a first-hour guide.
 
 ## [1.9.1] - 2026-12-24
