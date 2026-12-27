@@ -17,8 +17,10 @@ This script puts them there, each at exactly the version this mod pins:
 4. Otherwise the release tag is cloned to a temporary folder (from the checkout next to this one if it has the tag,
    else from GitHub) and published from there.
 
-Only the loader and Minecraft version being launched are built. Your checkouts are only read, never switched or
-changed. The file is the same in every Neroland mod: change it in all of them together.
+Only the loader and Minecraft version being launched are kept up to date. Gradle also sets up this mod's Fabric build
+on every launch, so the Fabric jars of those mods must be there too, but any copy of the pinned version will do.
+Your checkouts are only read, never switched or changed. The file is the same in every Neroland mod: change it in all
+of them together.
 """
 
 from __future__ import annotations
@@ -33,6 +35,7 @@ import sys
 import tempfile
 import urllib.request
 import zipfile
+from collections.abc import Iterable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -100,6 +103,11 @@ class Repo:
     def lines(self, wanted: set[str]) -> list[str]:
         keep = wanted | {self.vcs_line()}
         return [mc for mc in (v.strip() for v in self.props.get("mc_versions", "").split(",")) if mc in keep]
+
+    def setup_cells(self, cells: set[Cell]) -> set[Cell]:
+        """The Fabric cells that are part of any run for `cells`: they have no pin to leave them out with, and Loom
+        resolves their dependencies while Gradle sets the build up, whichever loader is launched."""
+        return {("fabric", mc) for mc in self.lines({mc for _, mc in cells})} - cells
 
     def plugin_version(self) -> str | None:
         match = re.search(r'id\("za\.co\.neroland\.settings"\)\s*version\s*"([^"]+)"',
@@ -210,12 +218,27 @@ def download_release(name: str, folder: Path, loader: str, mc: str) -> bool:
     return True
 
 
-def same_as_published(repo: Repo, folders: list[Path], key: str | None) -> bool:
-    """True when ~/.m2 already holds what these sources build."""
-    if key is None:
-        return False
-    stamps = [read_text(folder / ".launch-key") for folder in folders]
-    return all(stamp == key for stamp in stamps) or (not any(stamps) and repo.is_release())
+def cell_of(folder: Path) -> Cell | None:
+    """The cell of a folder in ~/.m2, or None for the build plugins."""
+    parts = folder.parent.name.split("-")
+    return (parts[1], parts[2]) if len(parts) == 3 and parts[1] in LOADERS else None
+
+
+def describe(name: str, version: str, folders: Iterable[Path]) -> str:
+    cells = sorted(cell for cell in map(cell_of, folders) if cell)
+    return f"{name} {version}" + "".join(f" {loader}-{mc}" for loader, mc in cells)
+
+
+def is_published(folder: Path) -> bool:
+    return any(folder.glob("*.pom"))
+
+
+def outdated(repo: Repo, folders: list[Path], key: str | None) -> list[Path]:
+    """The folders in ~/.m2 that do not hold what these sources build."""
+    stamps = {folder: read_text(folder / ".launch-key") for folder in folders if is_published(folder)}
+    release = "" in stamps.values() and repo.is_release()
+    current = {key, ""} if release else {key}
+    return [folder for folder in folders if key is None or stamps.get(folder) not in current]
 
 
 class Launcher:
@@ -228,48 +251,57 @@ class Launcher:
         plugin = repo.plugin_version()
         if plugin:
             marker = M2 / "settings" / "za.co.neroland.settings.gradle.plugin" / plugin
-            self.provide(PLUGIN, plugin, {marker: "publishToMavenLocal"}, set())
+            self.provide(PLUGIN, plugin, {marker: "publishToMavenLocal"}, {})
         for dep, version in sorted(repo.pins().items(), key=lambda pin: (pin[0] != "nerolandcore", pin[0])):
-            needed = {c for cell in cells if repo.uses(dep, cell) for c in repo.sibling_cells(dep, cell)}
-            if needed:
-                tasks = {M2 / dep / f"{dep}-{loader}-{mc}" / version: f":{loader}:{mc}:publishToMavenLocal"
-                         for loader, mc in needed}
-                self.provide(repo_name(dep), version, tasks, needed)
+            needed = self.dep_cells(repo, dep, cells)
+            setup = self.dep_cells(repo, dep, repo.setup_cells(cells)) - needed
+            self.provide(repo_name(dep), version, self.tasks(dep, version, needed), self.tasks(dep, version, setup))
 
-    def provide(self, name: str, version: str, tasks: dict[Path, str], cells: set[Cell]) -> None:
-        """Put one Neroland project in ~/.m2. `tasks` maps each folder there to the Gradle task that fills it."""
-        job = (name, version, frozenset(cells))
-        if job in self.done:
+    @staticmethod
+    def dep_cells(repo: Repo, dep: str, cells: set[Cell]) -> set[Cell]:
+        return {c for cell in cells if repo.uses(dep, cell) for c in repo.sibling_cells(dep, cell)}
+
+    @staticmethod
+    def tasks(dep: str, version: str, cells: set[Cell]) -> dict[Path, str]:
+        return {M2 / dep / f"{dep}-{loader}-{mc}" / version: f":{loader}:{mc}:publishToMavenLocal"
+                for loader, mc in cells}
+
+    def provide(self, name: str, version: str, tasks: dict[Path, str], setup: dict[Path, str]) -> None:
+        """Put one Neroland project in ~/.m2. `tasks` maps each folder there to the Gradle task that fills it.
+        `setup` is the same for the cells Gradle only has to find: filled when missing, never rebuilt."""
+        job = (name, version, frozenset(tasks), frozenset(setup))
+        if job in self.done or not (tasks or setup):
             return
         self.done.add(job)
-        what = f"{name} {version}" + "".join(f" {loader}-{mc}" for loader, mc in sorted(cells))
-        missing = [folder for folder in tasks if not any(folder.glob("*.pom"))]
+        every = {**tasks, **setup}
+        missing = [folder for folder in every if not is_published(folder)]
         local = Repo(SIBLINGS / name)
         if local.version == version:
             key = local.source_key()
-            if not missing and same_as_published(local, list(tasks), key):
-                say(f"{what}: up to date")
+            stale = outdated(local, list(tasks), key)
+            build = {folder: task for folder, task in every.items() if folder in stale or folder in missing}
+            if not build:
+                say(f"{describe(name, version, tasks)}: up to date")
                 return
-            self.publish(local, what, f"../{name}", tasks, cells, key)
+            self.publish(local, describe(name, version, build), f"../{name}", build, key)
         elif not missing:
-            say(f"{what}: from ~/.m2")
-        elif cells and self.download(name, what, missing):
-            return
-        else:
-            self.publish_release(name, version, what, tasks, cells)
+            say(f"{describe(name, version, tasks)}: from ~/.m2")
+        elif name == PLUGIN or not self.download(name, describe(name, version, missing), missing):
+            build = {folder: every[folder] for folder in missing if not is_published(folder)}
+            self.publish_release(name, version, describe(name, version, build), build)
 
     def download(self, name: str, what: str, missing: list[Path]) -> bool:
         say(f"{what}: {'would download' if self.dry_run else 'downloading'} the release")
         if self.dry_run:
             return True
         for folder in missing:
-            loader, mc = folder.parent.name.split("-")[1:]
+            loader, mc = cell_of(folder)
             if not download_release(name, folder, loader, mc):
                 return False
         return True
 
-    def publish(self, repo: Repo, what: str, source: str, tasks: dict[Path, str], cells: set[Cell],
-                key: str | None) -> None:
+    def publish(self, repo: Repo, what: str, source: str, tasks: dict[Path, str], key: str | None) -> None:
+        cells = {cell for cell in map(cell_of, tasks) if cell}
         if cells:
             self.prepare(repo, cells)
         say(f"{what}: {'would build' if self.dry_run else 'building'} from {source}")
@@ -279,12 +311,12 @@ class Launcher:
         if repo.gradle(*args) != 0:
             raise LaunchError(f"{what} did not build, see the errors above")
         for folder in tasks:
-            if not any(folder.glob("*.pom")):
+            if not is_published(folder):
                 raise LaunchError(f"{what} built but is not in {folder}")
             if key:
                 (folder / ".launch-key").write_text(key, encoding="utf-8")
 
-    def publish_release(self, name: str, version: str, what: str, tasks: dict[Path, str], cells: set[Cell]) -> None:
+    def publish_release(self, name: str, version: str, what: str, tasks: dict[Path, str]) -> None:
         tag = f"v{version}"
         sibling = SIBLINGS / name
         has_tag = git(sibling, "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}") if sibling.is_dir() else None
@@ -297,7 +329,7 @@ class Launcher:
             if clone.returncode != 0:
                 raise LaunchError(f"{what} is not in ~/.m2 and {tag} could not be cloned. Check out {name} at "
                                   f"{version} next to this folder, or publish it with `./gradlew publishToMavenLocal`")
-            self.publish(Repo(temp / name), what, f"release {tag}", tasks, cells, None)
+            self.publish(Repo(temp / name), what, f"release {tag}", tasks, None)
         finally:
             shutil.rmtree(temp, ignore_errors=True)
 
