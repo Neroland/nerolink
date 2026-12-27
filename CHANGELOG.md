@@ -2,6 +2,14 @@
 
 All notable changes to NeroLink. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Changed
+
+- For contributors: the Run, Debug and Server tasks in the workspace now build the Neroland mods they need before the game
+  starts, through `tools/launch.py`. They also cover Minecraft 26.4.1.
+- For contributors: the local relay task installs the relay's packages before it starts.
+
 ## [1.9.2] - 2026-12-26
 
 ### Fixed
