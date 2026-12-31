@@ -37,6 +37,7 @@ import urllib.request
 import zipfile
 from collections.abc import Iterable
 from pathlib import Path
+from typing import Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 SIBLINGS = ROOT.parent
@@ -49,7 +50,7 @@ PLUGIN = "neroland-gradle"
 # Folders and files that never end up in a jar, so a change there needs no rebuild.
 NOT_SOURCE = [f":(exclude){p}" for p in (".github", ".vscode", "art", "docs", "tools", "wiki", "*.md", "*.code-workspace")]
 
-Cell = tuple[str, str]  # (loader, Minecraft version)
+Cell = Tuple[str, str]  # (loader, Minecraft version); typing.Tuple because tuple[...] needs Python 3.9
 
 
 class LaunchError(Exception):
