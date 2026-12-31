@@ -11,6 +11,10 @@ All notable changes to NeroLink. Format follows [Keep a Changelog](https://keepa
   Minecraft 26.4.1.
 - For contributors: the local relay task installs the relay's packages before it starts.
 
+### Fixed
+
+- For contributors: `tools/launch.py`, which the Run, Debug and Server tasks use, also starts on Python 3.8.
+
 ## [1.9.2] - 2026-12-26
 
 ### Fixed
